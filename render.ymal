@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: stremio-ai-arabic-subtitles
+    runtime: docker
+    plan: free
+    healthCheckPath: /configure
