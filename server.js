@@ -181,17 +181,46 @@ async function fetchJson(url, options, ms) {
 
 // ---------------------------------------------------------------- sources
 function parseStremioId(id) {
-  const m = String(id).match(/^(tt\d+)(?::(\d+):(\d+))?$/);
-  if (!m) return null;
-  return { imdbId: m[1], season: m[2] ? +m[2] : null, episode: m[3] ? +m[3] : null };
+  const str = String(id);
+  const m = str.match(/^(tt\d+)(?::(\d+):(\d+))?$/);
+  if (m) return { imdbId: m[1], season: m[2] ? +m[2] : null, episode: m[3] ? +m[3] : null };
+  const a = str.match(/^(kitsu|mal|anilist|tmdb|tvdb):(\d+)(?::(\d+))?(?::(\d+))?$/);
+  if (a) {
+    const hasSeason = a[4] != null;
+    return { provider: a[1], providerId: a[2], season: hasSeason ? +a[3] : null, episode: hasSeason ? +a[4] : (a[3] ? +a[3] : null) };
+  }
+  return null;
+}
+async function resolveTitle(q) {
+  if (q.title) return q.title;
+  try {
+    if (q.provider === 'kitsu') {
+      const d = await fetchJson(`https://kitsu.io/api/edge/anime/${q.providerId}`, { headers: { Accept: 'application/vnd.api+json' } });
+      const at = d && d.data && d.data.attributes;
+      q.title = at && (at.canonicalTitle || (at.titles && (at.titles.en || at.titles.en_jp)));
+    } else if (q.provider === 'mal') {
+      const d = await fetchJson(`https://api.jikan.moe/v4/anime/${q.providerId}`, {});
+      q.title = d && d.data && (d.data.title_english || d.data.title);
+    } else if (q.provider === 'anilist') {
+      const d = await fetchJson('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: 'query($id:Int){Media(id:$id){title{english romaji}}}', variables: { id: +q.providerId } }) });
+      const t = d && d.data && d.data.Media && d.data.Media.title;
+      q.title = t && (t.english || t.romaji);
+    }
+  } catch { /* title stays unset */ }
+  return q.title || null;
 }
 
 async function fromOpenSubtitles(cfg, q) {
   if (!cfg.opensubtitlesApiKey) throw new Error('مفتاح OpenSubtitles غير مضبوط');
-  const params = new URLSearchParams({
-    imdb_id: q.imdbId, languages: 'en', order_by: 'download_count', order_direction: 'desc',
-  });
-  if (q.season != null) { params.set('season_number', q.season); params.set('episode_number', q.episode); }
+  const params = new URLSearchParams({ languages: 'en', order_by: 'download_count', order_direction: 'desc' });
+  if (q.imdbId) params.set('imdb_id', q.imdbId);
+  else {
+    const title = await resolveTitle(q);
+    if (!title) throw new Error('تعذر معرفة اسم العمل من معرفه');
+    params.set('query', title);
+  }
+  if (q.season != null) params.set('season_number', q.season);
+  if (q.episode != null) params.set('episode_number', q.episode);
   const headers = { 'Api-Key': cfg.opensubtitlesApiKey, 'User-Agent': USER_AGENT, 'Content-Type': 'application/json' };
   const search = await fetchJson(`https://api.opensubtitles.com/api/v1/subtitles?${params}`, { headers });
   const rows = (search && search.data) || [];
@@ -232,6 +261,7 @@ async function fromOpenSubtitles(cfg, q) {
 }
 
 async function fromSubDl(cfg, q) {
+  if (!q.imdbId) throw new Error('SubDL يحتاج معرف IMDb');
   if (!cfg.subdlApiKey) throw new Error('مفتاح SubDL غير مضبوط');
   const params = new URLSearchParams({
     api_key: cfg.subdlApiKey, imdb_id: q.imdbId, languages: 'EN', subs_per_page: '30',
@@ -255,6 +285,7 @@ async function fromSubDl(cfg, q) {
 }
 
 async function fromWyzie(cfg, q) {
+  if (!q.imdbId) throw new Error('Wyzie يحتاج معرف IMDb');
   if (!cfg.wyzieApiKey) throw new Error('مفتاح Wyzie غير مضبوط');
   const params = new URLSearchParams({
     id: q.imdbId, language: 'en', format: 'srt', key: cfg.wyzieApiKey, machine: 'exclude',
@@ -597,13 +628,12 @@ async function embeddedToArabic(cfg, rawUrl, streamParam) {
 function manifest() {
   return {
     id: 'com.ai.arabic.subtitles',
-    version: '1.0.0',
+    version: '1.1.0',
     name: 'AI Arabic Subtitles',
     description: 'ترجمة عربية بالذكاء الاصطناعي من الترجمة الإنجليزية الموجودة (OpenSubtitles/SubDL/Wyzie)',
     logo: 'https://www.stremio.com/website/stremio-logo-small.png',
     resources: ['subtitles'],
-    types: ['movie', 'series'],
-    idPrefixes: ['tt'],
+    types: ['movie', 'series', 'anime'],
     catalogs: [],
     behaviorHints: { configurable: true, configurationRequired: false },
   };
@@ -714,9 +744,13 @@ async function handle(req, res) {
   if (parts.length === 1 && parts[0] === 'configure') {
     return sendText(res, 200, configurePage(), 'text/html; charset=utf-8');
   }
-  if (parts[0] === 'subtitles' && parts.length === 3) {
+  if (parts[0] === 'subtitles' && (parts.length === 3 || parts.length === 4)) {
     const type = parts[1];
-    const id = parts[2].replace(/\.json$/, '');
+    let id = parts[2].replace(/\.json$/, '');
+    if (parts.length === 4) {
+      const extra = new URLSearchParams(parts[3].replace(/\.json$/, ''));
+      id = extra.get('videoID') || extra.get('videoId') || id;
+    }
     if (!parseStremioId(id)) return sendJson(res, 200, { subtitles: [] });
     return sendJson(res, 200, {
       subtitles: [{
