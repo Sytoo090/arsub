@@ -1,0 +1,1 @@
+{"description":"Stremio addon: translates existing English subtitles to Arabic with AI (OpenSubtitles/SubDL/Wyzie + embedded track extraction)","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"stremio-ai-arabic-subtitles","scripts":{"start":"node server.js","test":"node test.js"},"version":"1.0.0"}

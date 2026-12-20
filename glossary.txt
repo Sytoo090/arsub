@@ -1,0 +1,64 @@
+# قاموس مصطلحات افتراضي لترجمة الدونغهوا — صيغة كل سطر: English = العربية
+# عدّل هذا الملف أو أضف قاموساً خاصاً بعملك من صفحة /configure (أسطر القاموس الخاص تتقدم على الافتراضي عند التعارض).
+
+# مصطلحات الزراعة العامة
+cultivation = الزراعة
+cultivator = المزارع
+realm = عالم / مرتبة (حسب السياق: عالم الزراعة أو مرتبة)
+breakthrough = اختراق
+Qi = تشي
+spiritual energy = الطاقة الروحية
+spiritual root = الجذر الروحي
+dantian = دانتيان
+meridian = خط طاقي
+sect = طائفة
+elder = شيخ الطائفة
+sect master = سيد الطائفة
+disciple = تلميذ
+senior brother = الأخ الأكبر
+junior brother = الأخ الأصغر
+senior sister = الأخت الكبرى
+junior sister = الأخت الصغرى
+master = السيد / المعلم (حسب السياق)
+foundation establishment = تأسيس الأساس
+core formation = تشكيل النواة
+golden core = النواة الذهبية
+nascent soul = الروح الوليدة
+soul formation = تشكيل الروح
+body refining = صقل الجسد
+qi refining = تنقية التشي
+tribulation = محنة سماوية
+heavenly tribulation = المحنة السماوية
+dao = الطاو
+Dao = الطاو
+enlightenment = الاستنارة
+pill = حبة دواء
+elixir = إكسير
+spirit stone = حجر روحي
+artifact = أداة روحية
+treasure = كنز
+secret realm = عالم سري
+forbidden zone = منطقة محرمة
+demon beast = وحش شيطاني
+spirit beast = وحش روحي
+immortal = خالد
+ascension = الصعود
+reincarnation = التناسخ
+karma = الكارما
+fate = القدر
+bloodline = سلالة الدم
+clan = عشيرة
+family = عائلة (أو أسرة كبرى حسب السياق)
+young master = السيد الشاب
+holy land = أرض مقدسة
+ancient = قديم / عتيق
+
+# مثال خاص: Beyond Time's Gaze
+Xu Qing = Xu Qing
+Seven-Blood Pupil = حدقة الدماء السبعة
+Phoenix Forbidden City = مدينة العنقاء المحرمة
+Ghost Market = سوق الأشباح
+purple crystal = البلورة البنفسجية
+Golden Crow = الغراب الذهبي
+Night Owl = البومة الليلية
+Nanhuang = Nanhuang
